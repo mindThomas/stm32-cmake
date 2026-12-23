@@ -211,7 +211,7 @@ function(stm32_convert_to_binary TARGET)
 endfunction()
 
 function(stm32_print_target_size_after_build TARGET)
-    add_custom_command(TARGET ${TARGET} POST_BUILD COMMAND echo "\n" COMMAND ${CMAKE_SIZE} "$<TARGET_FILE:${TARGET}>")
+    add_custom_command(TARGET ${TARGET} POST_BUILD COMMAND ${CMAKE_SIZE} "$<TARGET_FILE:${TARGET}>")
 endfunction()
 
 function(add_device_family_property TARGET)
