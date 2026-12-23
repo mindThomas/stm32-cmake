@@ -214,6 +214,16 @@ function(stm32_print_target_size_after_build TARGET)
     add_custom_command(TARGET ${TARGET} POST_BUILD COMMAND ${CMAKE_SIZE} "$<TARGET_FILE:${TARGET}>")
 endfunction()
 
+# Forbid dynamic memory, exceptions and RTTI in an executable: heap calls trap at run time, and the
+# build fails if the linked image contains any of them
+function(stm32_assert_no_heap TARGET)
+    target_link_libraries(${TARGET} NoHeap) # plain signature, like the examples: CMake does not allow a mix
+    add_custom_command(TARGET ${TARGET} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -DNM=${CMAKE_NM} -DELF=$<TARGET_FILE:${TARGET}>
+            -P ${STM32_CMAKE_DIR}/stm32/check_no_heap.cmake
+            VERBATIM)
+endfunction()
+
 function(add_device_family_property TARGET)
     get_property(TMP TARGET ${TARGET} PROPERTY TYPE)
     if (NOT TMP STREQUAL "EXECUTABLE")
@@ -375,3 +385,4 @@ endfunction()
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/misc/DefaultInterrupts misc/DefaultInterrupts)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/misc/Syscalls misc/Syscalls)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/misc/Sysmem misc/Sysmem)
+add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/misc/NoHeap misc/NoHeap)
