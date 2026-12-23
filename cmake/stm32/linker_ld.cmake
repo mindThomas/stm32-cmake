@@ -17,6 +17,12 @@ _eccmram = .;\n\
         ")
 endif()
 
+# GNU ld 2.39+ warns about a LOAD segment with RWX permissions unless the init arrays are marked
+# read-only. Binutils that ship with GCC 10 and older do not know the keyword.
+if(FORCE_READONLY_SECTIONS)
+    set(READONLY "(READONLY)")
+endif()
+
 set(SCRIPT_TEXT "ENTRY(Reset_Handler)\n\
 \n\
 _estack = ${RAM_ORIGIN} + ${RAM_SIZE};\n\
@@ -70,20 +76,20 @@ SECTIONS\n\
     __exidx_end = .;\n\
   } >FLASH\n\
 \n\
-  .preinit_array     :\n\
+  .preinit_array ${READONLY} :\n\
   {\n\
     PROVIDE_HIDDEN (__preinit_array_start = .);\n\
     KEEP (*(.preinit_array*))\n\
     PROVIDE_HIDDEN (__preinit_array_end = .);\n\
   } >FLASH\n\
-  .init_array :\n\
+  .init_array ${READONLY} :\n\
   {\n\
     PROVIDE_HIDDEN (__init_array_start = .);\n\
     KEEP (*(SORT(.init_array.*)))\n\
     KEEP (*(.init_array*))\n\
     PROVIDE_HIDDEN (__init_array_end = .);\n\
   } >FLASH\n\
-  .fini_array :\n\
+  .fini_array ${READONLY} :\n\
   {\n\
     PROVIDE_HIDDEN (__fini_array_start = .);\n\
     KEEP (*(SORT(.fini_array.*)))\n\

@@ -44,10 +44,25 @@ function(cmsis_generate_default_linker_script FAMILY DEVICE CORE)
     #        message("FAMILY=${FAMILY}, DEVICE=${DEVICE}, FLASH=${FLASH_SIZE}")
     #    endif()
 
+    # Optional overrides, e.g. -DSTM32_MIN_HEAP_SIZE=0 -DSTM32_MIN_STACK_SIZE=0x1000
+    if(DEFINED STM32_MIN_HEAP_SIZE)
+        set(HEAP_SIZE ${STM32_MIN_HEAP_SIZE})
+    endif()
+    if(DEFINED STM32_MIN_STACK_SIZE)
+        set(STACK_SIZE ${STM32_MIN_STACK_SIZE})
+    endif()
+
+    if(CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 11)
+        set(FORCE_READONLY_SECTIONS ON)
+    else()
+        set(FORCE_READONLY_SECTIONS OFF)
+    endif()
+
     add_custom_command(OUTPUT "${OUTPUT_LD_FILE}"
                        COMMAND ${CMAKE_COMMAND} -DFLASH_ORIGIN="${FLASH_ORIGIN}" -DRAM_ORIGIN="${RAM_ORIGIN}"
                                -DCCRAM_ORIGIN="${CCRAM_ORIGIN}" -DFLASH_SIZE="${FLASH_SIZE}" -DRAM_SIZE="${RAM_SIZE}"
                                -DCCRAM_SIZE="${CCRAM_SIZE}" -DSTACK_SIZE="${STACK_SIZE}" -DHEAP_SIZE="${HEAP_SIZE}"
+                               -DFORCE_READONLY_SECTIONS=${FORCE_READONLY_SECTIONS}
                                -DLINKER_SCRIPT="${OUTPUT_LD_FILE}" -P "${STM32_CMAKE_DIR}/stm32/linker_ld.cmake")
     add_custom_target(CMSIS_LD_${DEVICE}${CORE_U} DEPENDS "${OUTPUT_LD_FILE}")
     add_dependencies(CMSIS::STM32::${DEVICE}${CORE_C} CMSIS_LD_${DEVICE}${CORE_U})
