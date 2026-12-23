@@ -1,3 +1,5 @@
+option(STM32_FAST_MATH "Compile with -ffast-math (removes NaN/Inf checks)" ON)
+
 function(stm32_util_create_family_targets FAMILY)
     set(CORES ${ARGN})
     list(LENGTH CORES NUM_CORES)
@@ -20,9 +22,11 @@ function(stm32_util_create_family_targets FAMILY)
                       -mabi=aapcs
                       -fno-strict-aliasing
                       -fno-builtin
-                      -ffast-math
-                      -ffreestanding
-                      -fno-exceptions #-nostartfiles -fno-rtti
+                      # C only: since GCC 13 a freestanding libstdc++ rejects <cmath>, <unordered_map>, ...
+                      $<$<COMPILE_LANGUAGE:C>:-ffreestanding>
+                      -fno-exceptions
+                      $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>
+                      $<$<COMPILE_LANGUAGE:CXX>:-fno-threadsafe-statics>
                       -fno-common
                       -fmessage-length=0
                       -fstack-usage
@@ -57,6 +61,12 @@ function(stm32_util_create_family_targets FAMILY)
                                    "__packed=__attribute__((__packed__))"
                                    ARM_MATH_MATRIX_CHECK
                                    ARM_MATH_ROUNDING)
+
+        # -ffast-math lets the compiler assume that NaN and Inf never occur, so isnan()/isfinite()
+        # checks on received data are optimised away. Turn it off where such checks matter.
+        if(STM32_FAST_MATH)
+            target_compile_options(STM32::${FAMILY}${CORE_C} INTERFACE -ffast-math)
+        endif()
 
         if(${STRIP_UNUSED_CODE})
             target_compile_options(STM32::${FAMILY}${CORE_C} INTERFACE -ffunction-sections -fdata-sections)
