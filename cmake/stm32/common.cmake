@@ -43,6 +43,9 @@ if(NOT STM32_TARGET_TRIPLET)
     message(STATUS "No STM32_TARGET_TRIPLET specified, using default: " ${STM32_TARGET_TRIPLET})
 endif()
 
+# try_compile() runs the toolchain file again in a fresh project: hand it the same toolchain
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES STM32_TOOLCHAIN_PATH STM32_TARGET_TRIPLET)
+
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR arm)
 
